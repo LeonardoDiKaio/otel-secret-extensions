@@ -1,0 +1,18 @@
+display_name: AWS Secrets Manager Extension
+type: aws_secrets_manager
+github_project: LeonardoDiKaio/otel-secret-extensions
+
+status:
+  class: extension
+  stability:
+    development: [extension]
+  distributions: []
+  codeowners:
+    active: [LeonardoDiKaio]
+
+tests:
+  # Start reads from the vault, which the generated test cannot provide.
+  skip_lifecycle: true
+  config:
+    secret_arn: arn:aws:secretsmanager:us-east-1:123456789012:secret:example
+    region: us-east-1

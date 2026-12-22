@@ -1,0 +1,57 @@
+conjur/jwt:
+  # Base URL of Conjur. Only https is accepted.
+  endpoint: https://conjur.example.com
+  # Organization account.
+  account: example
+  # Variables read in one request and supplied as one JSON object.
+  variables:
+    username: otel/postgres/username
+    password: otel/postgres/password
+  auth:
+    # Signs in with a short-lived token issued by the platform.
+    jwt:
+      service_id: kubernetes
+      token_file: /var/run/secrets/tokens/conjur
+      # Only when Conjur does not take the identity from a claim of the token.
+      host_id: host/otel/collector
+  tls:
+    ca_file: /etc/otelcol/conjur-ca.pem
+  # Time between two reads of Conjur. 0 reads it only once. Default: 15m.
+  refresh_interval: 5m
+  # Only for database receivers, when the secret is a JSON object.
+  db_auth:
+    username_key: username
+    password_key: password
+conjur/api_key:
+  endpoint: https://conjur.example.com
+  account: example
+  # A single variable, supplied as it is.
+  variable_id: otel/htpasswd
+  auth:
+    # Long-lived key. The file must not be accessible by every user.
+    api_key:
+      login: host/otel/collector
+      api_key_file: /etc/otelcol/conjur-api-key
+conjur/http:
+  endpoint: http://conjur.example.com
+conjur/skip_verify:
+  endpoint: https://conjur.example.com
+  tls:
+    insecure_skip_verify: true
+conjur/both_variables:
+  variable_id: x
+  variables: {a: b}
+conjur/empty_variable:
+  variables: {a: ""}
+conjur/no_auth:
+  account: x
+conjur/both_auth:
+  auth:
+    jwt: {service_id: x, token_file: x}
+    api_key: {login: x, api_key_file: x}
+conjur/bad_jwt:
+  auth:
+    jwt: {service_id: x}
+conjur/bad_api_key:
+  auth:
+    api_key: {login: x}

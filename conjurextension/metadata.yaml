@@ -1,0 +1,23 @@
+display_name: CyberArk Conjur Extension
+type: conjur
+github_project: LeonardoDiKaio/otel-secret-extensions
+
+status:
+  class: extension
+  stability:
+    development: [extension]
+  distributions: []
+  codeowners:
+    active: [LeonardoDiKaio]
+
+tests:
+  # Start reads from the vault, which the generated test cannot provide.
+  skip_lifecycle: true
+  config:
+    endpoint: https://conjur.example.com
+    account: example
+    variable_id: example
+    auth:
+      jwt:
+        service_id: example
+        token_file: /var/run/secrets/tokens/conjur

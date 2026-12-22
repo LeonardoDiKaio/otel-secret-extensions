@@ -1,0 +1,28 @@
+# Collector with the three extensions and the components that consume them.
+# Run from this directory: builder --config builder-config.yaml
+dist:
+  name: otelcol-secrets
+  output_path: ../dist
+  version: 0.1.0
+
+extensions:
+  - gomod: github.com/LeonardoDiKaio/otel-secret-extensions v0.0.0
+    import: github.com/LeonardoDiKaio/otel-secret-extensions/azurekeyvaultextension
+  - gomod: github.com/LeonardoDiKaio/otel-secret-extensions v0.0.0
+    import: github.com/LeonardoDiKaio/otel-secret-extensions/conjurextension
+  - gomod: github.com/LeonardoDiKaio/otel-secret-extensions v0.0.0
+    import: github.com/LeonardoDiKaio/otel-secret-extensions/awssecretsmanagerextension
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/extension/azureauthextension v0.167.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/extension/basicauthextension v0.167.0
+receivers:
+  - gomod: go.opentelemetry.io/collector/receiver/otlpreceiver v1.73.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/receiver/postgresqlreceiver v0.167.0
+exporters:
+  - gomod: go.opentelemetry.io/collector/exporter/otlphttpexporter v0.167.0
+providers:
+  - gomod: go.opentelemetry.io/collector/confmap/provider/fileprovider v1.73.0
+  - gomod: go.opentelemetry.io/collector/confmap/provider/envprovider v1.73.0
+
+replaces:
+  # The output directory is ../dist, so the module is one level up from it.
+  - github.com/LeonardoDiKaio/otel-secret-extensions => ../

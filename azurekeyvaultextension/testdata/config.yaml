@@ -1,0 +1,28 @@
+azure_key_vault/valid:
+  # Address of the vault. Only https is accepted.
+  vault_url: https://my-vault.vault.azure.net
+  # Name of the secret. The latest version is always read.
+  secret_name: postgres-monitor
+  # ID of the azure_auth extension that signs in to Azure.
+  auth: azure_auth
+  # Time between two reads of the vault. 0 reads it only once. Default: 15m.
+  refresh_interval: 5m
+  # Only for database receivers, when the secret is a JSON object.
+  db_auth:
+    username_key: username
+    password_key: password
+azure_key_vault/http:
+  vault_url: http://my-vault.vault.azure.net
+  secret_name: x
+  auth: azure_auth
+azure_key_vault/no_name:
+  vault_url: https://my-vault.vault.azure.net
+  auth: azure_auth
+azure_key_vault/no_auth:
+  vault_url: https://my-vault.vault.azure.net
+  secret_name: x
+azure_key_vault/bad_refresh:
+  vault_url: https://my-vault.vault.azure.net
+  secret_name: x
+  auth: azure_auth
+  refresh_interval: -1s

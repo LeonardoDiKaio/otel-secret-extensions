@@ -1,0 +1,19 @@
+aws_secrets_manager/valid:
+  # ARN of the secret. The current version is always read.
+  secret_arn: arn:aws:secretsmanager:us-east-1:123456789012:secret:postgres-monitor
+  region: us-east-1
+  # Time between two reads of the secret. 0 reads it only once. Default: 15m.
+  refresh_interval: 5m
+  # Only for database receivers, when the secret is a JSON object.
+  db_auth:
+    username_key: username
+    password_key: password
+aws_secrets_manager/no_arn:
+  region: us-east-1
+aws_secrets_manager/no_region:
+  secret_arn: x
+aws_secrets_manager/bad_keys:
+  secret_arn: x
+  region: us-east-1
+  db_auth:
+    username_key: username

@@ -1,0 +1,19 @@
+display_name: Azure Key Vault Extension
+type: azure_key_vault
+github_project: LeonardoDiKaio/otel-secret-extensions
+
+status:
+  class: extension
+  stability:
+    development: [extension]
+  distributions: []
+  codeowners:
+    active: [LeonardoDiKaio]
+
+tests:
+  # Start reads from the vault, which the generated test cannot provide.
+  skip_lifecycle: true
+  config:
+    vault_url: https://example.vault.azure.net
+    secret_name: example
+    auth: azure_auth

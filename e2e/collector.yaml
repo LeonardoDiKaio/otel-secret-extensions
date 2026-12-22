@@ -1,0 +1,61 @@
+extensions:
+  # Outgoing credentials: Conjur -> basic_auth -> otlp_http exporter
+  conjur/backend:
+    endpoint: https://localhost:18443
+    account: acme
+    variables: {username: backend/username, password: backend/password}
+    auth:
+      jwt: {service_id: k8s, token_file: "${env:E2E_DIR}/jwt"}
+    tls: {ca_file: "${env:E2E_DIR}/ca.pem"}
+    refresh_interval: 2s
+  basic_auth/backend:
+    client_auth:
+      secret_provider: {id: conjur/backend, username_key: username, password_key: password}
+
+  # Incoming credentials: AWS Secrets Manager -> basic_auth -> otlp receiver
+  aws_secrets_manager/htpasswd:
+    secret_arn: arn:htpasswd
+    region: us-east-1
+    refresh_interval: 2s
+  basic_auth/inbound:
+    htpasswd:
+      secret_provider: {id: aws_secrets_manager/htpasswd}
+
+  # Database credentials: Conjur -> postgresql receiver
+  conjur/postgres:
+    endpoint: https://localhost:18443
+    account: acme
+    variable_id: pg/password
+    auth:
+      jwt: {service_id: k8s, token_file: "${env:E2E_DIR}/jwt"}
+    tls: {ca_file: "${env:E2E_DIR}/ca.pem"}
+    refresh_interval: 2s
+
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: localhost:14318
+        auth: {authenticator: basic_auth/inbound}
+  postgresql:
+    endpoint: localhost:55432
+    username: monitor
+    db_auth: conjur/postgres
+    databases: [postgres]
+    collection_interval: 1s
+    initial_delay: 0s
+    tls: {insecure: true}
+
+exporters:
+  otlp_http:
+    endpoint: http://localhost:18080
+    compression: none
+    auth: {authenticator: basic_auth/backend}
+
+service:
+  extensions: [conjur/backend, conjur/postgres, aws_secrets_manager/htpasswd, basic_auth/backend, basic_auth/inbound]
+  telemetry:
+    metrics: {level: none}
+  pipelines:
+    traces: {receivers: [otlp], exporters: [otlp_http]}
+    metrics: {receivers: [postgresql], exporters: [otlp_http]}
